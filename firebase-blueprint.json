@@ -1,0 +1,385 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Apni Sawari Owner/Admin accounts verified server-side.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID of the owner/admin." },
+        "email": { "type": "string", "description": "Verified Google email address." },
+        "displayName": { "type": "string", "description": "Admin display name." },
+        "active": { "type": "boolean", "description": "Whether admin privileges are active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["uid", "email", "displayName", "active", "createdAt", "updatedAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Base authenticated user profile and public role selection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "User full name." },
+        "email": { "type": "string", "description": "Google account email." },
+        "role": { "type": "string", "enum": ["PASSENGER", "DRIVER"], "description": "Public role only." },
+        "language": { "type": "string", "enum": ["URDU", "ENGLISH"], "description": "Preferred UI language." },
+        "cityId": { "type": "string", "enum": ["lahore", "karachi", "islamabad"], "description": "Active city." },
+        "fcmToken": { "type": "string", "description": "Optional FCM registration token." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "email", "role", "language", "cityId", "createdAt", "updatedAt"]
+    },
+    "PassengerProfile": {
+      "title": "PassengerProfile",
+      "description": "Registered passenger profile isolated per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phone": { "type": "string" },
+        "city": { "type": "string" },
+        "totalRides": { "type": "integer" },
+        "totalSpentPkr": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "phone", "city", "totalRides", "totalSpentPkr", "createdAt", "updatedAt"]
+    },
+    "DriverProfile": {
+      "title": "DriverProfile",
+      "description": "Driver registration, KYC status, vehicle summary, and online availability.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "city": { "type": "string" },
+        "cityId": { "type": "string", "enum": ["lahore", "karachi", "islamabad"] },
+        "phone": { "type": "string" },
+        "cnic": { "type": "string" },
+        "licenseNumber": { "type": "string" },
+        "vehicleType": { "type": "string", "enum": ["BIKE", "RICKSHAW", "MINI", "SEDAN", "AC_SEDAN", "FAMILY_VAN"] },
+        "vehicleModel": { "type": "string" },
+        "plateNumber": { "type": "string" },
+        "photoUri": { "type": "string" },
+        "driverPhotoUrl": { "type": "string" },
+        "verificationStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "rating": { "type": "number" },
+        "totalTrips": { "type": "integer" },
+        "earningsPkr": { "type": "integer" },
+        "online": { "type": "boolean" },
+        "settlementBlocked": { "type": "boolean" },
+        "outstandingCommissionPkr": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "city", "phone", "cnic", "licenseNumber", "vehicleType", "vehicleModel", "plateNumber", "verificationStatus", "rating", "totalTrips", "earningsPkr", "online", "createdAt", "updatedAt"]
+    },
+    "VehicleRecord": {
+      "title": "VehicleRecord",
+      "description": "Driver registered vehicle document.",
+      "type": "object",
+      "properties": {
+        "driverUid": { "type": "string" },
+        "vehicleType": { "type": "string", "enum": ["BIKE", "RICKSHAW", "MINI", "SEDAN", "AC_SEDAN", "FAMILY_VAN"] },
+        "vehicleModel": { "type": "string" },
+        "plateNumber": { "type": "string" },
+        "photoUri": { "type": "string" },
+        "verificationStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["driverUid", "vehicleType", "vehicleModel", "plateNumber", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "BookingRequest": {
+      "title": "BookingRequest",
+      "description": "Multi-device ride booking request visible to eligible online drivers while SEARCHING.",
+      "type": "object",
+      "properties": {
+        "passengerUid": { "type": "string" },
+        "passengerName": { "type": "string" },
+        "cityId": { "type": "string", "enum": ["lahore", "karachi", "islamabad"] },
+        "pickup": { "type": "string" },
+        "dropoff": { "type": "string" },
+        "distanceKm": { "type": "number" },
+        "vehicleType": { "type": "string", "enum": ["BIKE", "RICKSHAW", "MINI", "SEDAN", "AC_SEDAN", "FAMILY_VAN"] },
+        "offeredFarePkr": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "DEMO_WALLET", "JAZZCASH_DEMO", "EASYPAISA_DEMO"] },
+        "status": { "type": "string", "enum": ["SEARCHING", "DRIVER_ASSIGNED", "CANCELLED"] },
+        "driverUid": { "type": "string" },
+        "driverName": { "type": "string" },
+        "driverPlate": { "type": "string" },
+        "driverVehicleModel": { "type": "string" },
+        "driverPhotoUrl": { "type": "string" },
+        "driverVehiclePhotoUri": { "type": "string" },
+        "driverRating": { "type": "number" },
+        "tripId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["passengerUid", "passengerName", "cityId", "pickup", "dropoff", "distanceKm", "vehicleType", "offeredFarePkr", "paymentMethod", "status", "createdAt", "updatedAt"]
+    },
+    "FareOffer": {
+      "title": "FareOffer",
+      "description": "Driver fare counter-offer on an open booking.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string" },
+        "passengerUid": { "type": "string" },
+        "driverUid": { "type": "string" },
+        "driverName": { "type": "string" },
+        "driverPlate": { "type": "string" },
+        "driverPhone": { "type": "string" },
+        "driverVehicleModel": { "type": "string" },
+        "driverPhotoUrl": { "type": "string" },
+        "driverVehiclePhotoUri": { "type": "string" },
+        "driverRating": { "type": "number" },
+        "proposedFarePkr": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "passengerUid", "driverUid", "driverName", "driverPlate", "driverRating", "proposedFarePkr", "status", "createdAt", "updatedAt"]
+    },
+    "TripRecord": {
+      "title": "TripRecord",
+      "description": "Active and completed ride record with 4-digit start PIN isolated to passenger, assigned driver, and owner.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string" },
+        "passengerUid": { "type": "string" },
+        "passengerName": { "type": "string" },
+        "driverUid": { "type": "string" },
+        "driverName": { "type": "string" },
+        "driverPlate": { "type": "string" },
+        "driverPhone": { "type": "string" },
+        "driverVehicleModel": { "type": "string" },
+        "driverPhotoUrl": { "type": "string" },
+        "driverVehiclePhotoUri": { "type": "string" },
+        "driverRating": { "type": "number" },
+        "cityId": { "type": "string", "enum": ["lahore", "karachi", "islamabad"] },
+        "pickup": { "type": "string" },
+        "dropoff": { "type": "string" },
+        "distanceKm": { "type": "number" },
+        "vehicleType": { "type": "string", "enum": ["BIKE", "RICKSHAW", "MINI", "SEDAN", "AC_SEDAN", "FAMILY_VAN"] },
+        "agreedFarePkr": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "DEMO_WALLET", "JAZZCASH_DEMO", "EASYPAISA_DEMO"] },
+        "ridePin": { "type": "string" },
+        "status": { "type": "string", "enum": ["DRIVER_ASSIGNED", "DRIVER_ARRIVED", "IN_PROGRESS", "COMPLETED", "CANCELLED"] },
+        "ratingGiven": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "passengerUid", "passengerName", "driverUid", "driverName", "driverPlate", "driverRating", "cityId", "pickup", "dropoff", "distanceKm", "vehicleType", "agreedFarePkr", "paymentMethod", "ridePin", "status", "ratingGiven", "createdAt", "updatedAt"]
+    },
+    "WalletAccount": {
+      "title": "WalletAccount",
+      "description": "Server-managed user wallet balance (clients read-only; mutations restricted to server/admin).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["PASSENGER", "DRIVER", "OWNER"] },
+        "balancePkr": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["PKR"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "balancePkr", "currency", "createdAt", "updatedAt"]
+    },
+    "CommissionEntry": {
+      "title": "CommissionEntry",
+      "description": "Immutable 10% platform commission ledger entry generated server-side.",
+      "type": "object",
+      "properties": {
+        "tripId": { "type": "string" },
+        "driverUid": { "type": "string" },
+        "passengerUid": { "type": "string" },
+        "grossFarePkr": { "type": "integer" },
+        "commissionRate": { "type": "number" },
+        "commissionPkr": { "type": "integer" },
+        "netDriverPkr": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "DEMO_WALLET", "JAZZCASH_DEMO", "EASYPAISA_DEMO"] },
+        "operatingDate": { "type": "string", "description": "Pakistan local operating date (yyyy-MM-dd, Asia/Karachi)." },
+        "commissionAlreadyDeducted": { "type": "boolean" },
+        "owedCommissionPkr": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tripId", "driverUid", "passengerUid", "grossFarePkr", "commissionRate", "commissionPkr", "netDriverPkr", "createdAt"]
+    },
+    "DailySettlement": {
+      "title": "DailySettlement",
+      "description": "Per-driver daily cash and digital ride commission settlement record in Asia/Karachi local time.",
+      "type": "object",
+      "properties": {
+        "driverUid": { "type": "string" },
+        "driverName": { "type": "string" },
+        "driverPlate": { "type": "string" },
+        "operatingDate": { "type": "string", "description": "Operating day key yyyy-MM-dd in Asia/Karachi." },
+        "completedRidesCount": { "type": "integer" },
+        "totalCashCollectedPkr": { "type": "integer" },
+        "totalDigitalPaymentsPkr": { "type": "integer" },
+        "totalCommissionOwedPkr": { "type": "integer" },
+        "preDeductedDigitalCommissionPkr": { "type": "integer" },
+        "cashCommissionOwedPkr": { "type": "integer" },
+        "verifiedPaidPkr": { "type": "integer" },
+        "remainingPayablePkr": { "type": "integer" },
+        "status": { "type": "string", "enum": ["OPEN", "DUE", "PENDING_VERIFICATION", "SETTLED", "DISPUTED", "WAIVED"] },
+        "settlementBlocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["driverUid", "driverName", "driverPlate", "operatingDate", "completedRidesCount", "totalCashCollectedPkr", "totalDigitalPaymentsPkr", "totalCommissionOwedPkr", "preDeductedDigitalCommissionPkr", "cashCommissionOwedPkr", "verifiedPaidPkr", "remainingPayablePkr", "status", "settlementBlocked", "createdAt", "updatedAt"]
+    },
+    "CommissionPayment": {
+      "title": "CommissionPayment",
+      "description": "Driver manual commission settlement payment submission and Owner/Admin verification record.",
+      "type": "object",
+      "properties": {
+        "paymentId": { "type": "string" },
+        "driverUid": { "type": "string" },
+        "driverName": { "type": "string" },
+        "driverPlate": { "type": "string" },
+        "operatingDate": { "type": "string" },
+        "amountPkr": { "type": "integer" },
+        "method": { "type": "string", "enum": ["JAZZCASH", "EASYPAISA", "BANK_TRANSFER", "OWNER_CASH"] },
+        "referenceNumber": { "type": "string" },
+        "proofUri": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING_VERIFICATION", "VERIFIED", "DISPUTED", "REJECTED"] },
+        "driverNote": { "type": "string" },
+        "adminNote": { "type": "string" },
+        "reviewedByUid": { "type": "string" },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paymentId", "driverUid", "driverName", "driverPlate", "operatingDate", "amountPkr", "method", "referenceNumber", "idempotencyKey", "status", "createdAt", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable financial transaction ledger entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "tripId": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "titleUr": { "type": "string" },
+        "amountPkr": { "type": "integer" },
+        "credit": { "type": "boolean" },
+        "methodLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "titleEn", "titleUr", "amountPkr", "credit", "methodLabel", "createdAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Driver/Owner payout request and administrative settlement status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["DRIVER", "OWNER"] },
+        "amountPkr": { "type": "integer" },
+        "methodLabel": { "type": "string" },
+        "accountReference": { "type": "string" },
+        "status": { "type": "string", "enum": ["REQUESTED", "APPROVED", "PAID", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "amountPkr", "methodLabel", "accountReference", "status", "createdAt", "updatedAt"]
+    },
+    "OwnerAdminRecord": {
+      "title": "OwnerAdminRecord",
+      "description": "Owner-only platform configuration, audit controls, and summary settings.",
+      "type": "object",
+      "properties": {
+        "configKey": { "type": "string" },
+        "commissionRate": { "type": "number" },
+        "updatedByUid": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["configKey", "commissionRate", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "FareConfig": {
+      "title": "FareConfig",
+      "description": "Official per-vehicle-type fare rates editable only by Owner Admin.",
+      "type": "object",
+      "properties": {
+        "vehicleType": { "type": "string", "enum": ["BIKE", "RICKSHAW", "MINI", "SEDAN", "AC_SEDAN", "FAMILY_VAN"] },
+        "baseFarePkr": { "type": "integer" },
+        "perKmPkr": { "type": "integer" },
+        "minFarePkr": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["vehicleType", "baseFarePkr", "perKmPkr", "minFarePkr", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Verified owner administrator records."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Authenticated user base profile and preferences."
+    },
+    "/passengers/{passengerId}": {
+      "schema": { "$ref": "#/entities/PassengerProfile" },
+      "description": "Passenger registration and ride count stats."
+    },
+    "/drivers/{driverId}": {
+      "schema": { "$ref": "#/entities/DriverProfile" },
+      "description": "Driver KYC profile, vehicle summary, verification status, and online state."
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/VehicleRecord" },
+      "description": "Driver registered vehicles."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingRequest" },
+      "description": "Real-time ride booking requests shared between passengers and eligible online drivers."
+    },
+    "/fare_offers/{offerId}": {
+      "schema": { "$ref": "#/entities/FareOffer" },
+      "description": "Real-time driver counter-offers for open bookings."
+    },
+    "/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/TripRecord" },
+      "description": "Assigned/active/completed trips with start ride PIN."
+    },
+    "/wallets/{userId}": {
+      "schema": { "$ref": "#/entities/WalletAccount" },
+      "description": "Server-managed wallet balances."
+    },
+    "/commission_ledger/{entryId}": {
+      "schema": { "$ref": "#/entities/CommissionEntry" },
+      "description": "Immutable 10% platform commission audit trail."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Immutable wallet transactions."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Driver and Owner payout requests."
+    },
+    "/owner_administration/{docId}": {
+      "schema": { "$ref": "#/entities/OwnerAdminRecord" },
+      "description": "Private Owner administration settings and controls."
+    },
+    "/fare_configs/{vehicleType}": {
+      "schema": { "$ref": "#/entities/FareConfig" },
+      "description": "Official per-category fare configurations."
+    },
+    "/daily_settlements/{settlementId}": {
+      "schema": { "$ref": "#/entities/DailySettlement" },
+      "description": "Daily driver cash commission settlement statements keyed by {driverUid}_{operatingDate}."
+    },
+    "/commission_payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/CommissionPayment" },
+      "description": "Driver commission settlement proofs & Owner verification history."
+    }
+  }
+}

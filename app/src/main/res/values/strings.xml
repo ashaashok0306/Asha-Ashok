@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Apni Sawari</string>
+    <string name="default_notification_channel_id" translatable="false">apni_sawari_rides</string>
+    <string name="notification_channel_rides_name">Ride Updates &amp; Fare Offers</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Apni Sawari",
+  "description": "Apni Sawari (اپنی سواری) — Bilingual Urdu/English ride-hailing testing prototype for Pakistan with Passenger, Driver, and Owner Demo Modes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
